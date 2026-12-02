@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Double Auction</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="ticker">
+      <span class="sym">SIM</span>
+      <span id="lastPrice" class="last">—</span>
+      <span id="change" class="chg">—</span>
+    </div>
+
+    <div class="controls">
+      <span id="status" class="status">Live</span>
+      <select id="volatility" aria-label="Volatility">
+        <option value="0.0005">Calm</option>
+        <option value="0.002" selected>Normal</option>
+        <option value="0.005">Choppy</option>
+        <option value="0.01">Wild</option>
+      </select>
+      <button id="toggleRun" class="btn">Pause</button>
+      <button id="stepBtn" class="btn" disabled>Step</button>
+      <button id="resetBtn" class="btn">Reset</button>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="chart">
+      <div class="quote-line">
+        <span>Bid <b id="bestBid">—</b></span>
+        <span>Ask <b id="bestAsk">—</b></span>
+        <span>Spread <b id="spread">—</b></span>
+      </div>
+      <div class="chart-wrap"><canvas id="chart"></canvas></div>
+    </section>
+
+    <section class="book">
+      <h2>Order book</h2>
+      <div class="book-head"><span>Price</span><span>Size</span></div>
+      <div id="asks" class="levels asks"></div>
+      <div id="mid" class="mid">—</div>
+      <div id="bids" class="levels bids"></div>
+    </section>
+
+    <section class="ticket">
+      <form id="orderForm" autocomplete="off">
+        <div class="seg side" role="radiogroup" aria-label="Side">
+          <input type="radio" name="side" id="sideBuy" value="buy" checked><label for="sideBuy">Buy</label>
+          <input type="radio" name="side" id="sideSell" value="sell"><label for="sideSell">Sell</label>
+        </div>
+        <div class="seg kind" role="radiogroup" aria-label="Order type">
+          <input type="radio" name="type" id="typeLimit" value="limit" checked><label for="typeLimit">Limit</label>
+          <input type="radio" name="type" id="typeMarket" value="market"><label for="typeMarket">Market</label>
+        </div>
+
+        <label class="field" id="priceField">
+          <span>Price</span>
+          <input id="price" type="number" step="0.01" min="0.01" inputmode="decimal" required>
+        </label>
+        <label class="field">
+          <span>Quantity</span>
+          <input id="qty" type="number" step="1" min="1" value="10" inputmode="numeric" required>
+        </label>
+        <div class="quick">
+          <button type="button" data-pct="0.25">25%</button>
+          <button type="button" data-pct="0.5">50%</button>
+          <button type="button" data-pct="1">Max</button>
+        </div>
+
+        <button id="submitBtn" type="submit" class="submit">Buy</button>
+        <p id="formMsg" class="form-msg" role="status"></p>
+      </form>
+
+      <dl class="acct">
+        <div class="lead"><dt>Equity</dt><dd id="equity">—</dd></div>
+        <div><dt>P&amp;L</dt><dd id="pnl">—</dd></div>
+        <div><dt>Cash</dt><dd id="cash">—</dd></div>
+        <div><dt>Shares</dt><dd id="shares">—</dd></div>
+        <div><dt>Avg cost</dt><dd id="avgCost">—</dd></div>
+        <div><dt>Unrealized</dt><dd id="unrealized">—</dd></div>
+        <div><dt>Realized</dt><dd id="realized">—</dd></div>
+      </dl>
+    </section>
+
+    <section class="activity">
+      <nav class="tabs" role="tablist">
+        <button class="tab active" data-tab="open" role="tab">Open <span id="openCount"></span></button>
+        <button class="tab" data-tab="fills" role="tab">Fills</button>
+        <button class="tab" data-tab="history" role="tab">History</button>
+        <button class="tab" data-tab="trades" role="tab">Market trades</button>
+        <button id="cancelAll" class="link">Cancel all</button>
+      </nav>
+      <div class="table-wrap"><table id="ordersTable"></table></div>
+    </section>
+  </main>
+
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <script src="app.js"></script>
+</body>
+</html>
